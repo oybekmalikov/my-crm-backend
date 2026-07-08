@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2340" height="924" viewBox="0 0 2340 924">
+  <rect x="120" y="120" width="660" height="660" rx="144" fill="#0F6E56"/>
+  <text x="450" y="582" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="384" fill="#FFFFFF">S</text>
+  <rect x="570" y="210" width="114" height="114" rx="24" fill="#EF9F27" transform="rotate(45 630 270)"/>
+  <text x="948" y="552" font-family="DejaVu Sans" font-weight="bold" font-size="288" fill="#0F6E56">studify</text>
+  <rect x="948" y="642" width="1200" height="30" rx="15" fill="#EF9F27"/>
+  <text x="948" y="780" font-family="DejaVu Sans" font-size="84" fill="#5F5E5A">ta'lim boshqaruv tizimi</text>
+</svg>

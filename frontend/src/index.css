@@ -1,0 +1,154 @@
+/* =========================================================
+   DESIGN TOKENS — Light (default) & Dark themes
+   Usage:  data-theme="light"  |  data-theme="dark"  on <html>
+   ========================================================= */
+
+/* ── Google Fonts ──────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ── Light Theme (default) ──────────────────────────────── */
+:root,
+[data-theme='light'] {
+  /* Brand */
+  --brand-primary:       #0F6E56;
+  --brand-primary-dark:  #085041;
+  --brand-primary-light: #E1F5EE;
+
+  /* CTA  (public / landing only) */
+  --cta-accent:      #EF9F27;
+  --cta-accent-text: #412402;
+
+  /* ERP surfaces */
+  --erp-surface:          #F1EFE8;
+  --erp-surface-alt:      #D3D1C7;
+  --erp-surface-card:     #FFFFFF;
+  --erp-border:           #E0DDD4;
+  --erp-neutral-text:     #444441;
+  --erp-muted-text:       #6B6B68;
+  --erp-sidebar-bg:       #0F6E56;
+  --erp-sidebar-text:     #FFFFFF;
+  --erp-sidebar-hover:    rgba(255,255,255,0.12);
+  --erp-sidebar-active:   rgba(255,255,255,0.22);
+
+  /* Input */
+  --input-bg:          #FFFFFF;
+  --input-border:      #D1CEC5;
+  --input-focus:       #0F6E56;
+  --input-text:        #444441;
+  --input-placeholder: #A0A09D;
+
+  /* Toasts */
+  --toast-success-bg: #e6f4f0;
+  --toast-error-bg:   #fef2f2;
+  --toast-info-bg:    #eff6ff;
+  --toast-warn-bg:    #fffbeb;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 28px rgba(0,0,0,0.10);
+
+  /* Scrollbar */
+  --scrollbar-thumb: #C5C2B8;
+  --scrollbar-track: #F1EFE8;
+}
+
+/* ── Dark Theme ─────────────────────────────────────────── */
+[data-theme='dark'] {
+  /* Brand — same hue, slightly lighter for dark bg readability */
+  --brand-primary:       #1A8F6E;
+  --brand-primary-dark:  #0F6E56;
+  --brand-primary-light: #0D3D2F;
+
+  /* CTA stays vivid */
+  --cta-accent:      #EF9F27;
+  --cta-accent-text: #412402;
+
+  /* ERP surfaces */
+  --erp-surface:          #1C1E1B;
+  --erp-surface-alt:      #252724;
+  --erp-surface-card:     #2A2C29;
+  --erp-border:           #383B36;
+  --erp-neutral-text:     #D9D7CF;
+  --erp-muted-text:       #8A8A85;
+  --erp-sidebar-bg:       #141615;
+  --erp-sidebar-text:     #D9D7CF;
+  --erp-sidebar-hover:    rgba(255,255,255,0.07);
+  --erp-sidebar-active:   rgba(26,143,110,0.25);
+
+  /* Input */
+  --input-bg:          #2A2C29;
+  --input-border:      #444740;
+  --input-focus:       #1A8F6E;
+  --input-text:        #D9D7CF;
+  --input-placeholder: #626560;
+
+  /* Toasts */
+  --toast-success-bg: #0D2E24;
+  --toast-error-bg:   #2E1515;
+  --toast-info-bg:    #0F1E33;
+  --toast-warn-bg:    #2D2108;
+
+  /* Shadow — more prominent on dark */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 10px 28px rgba(0,0,0,0.5);
+
+  /* Scrollbar */
+  --scrollbar-thumb: #444740;
+  --scrollbar-track: #1C1E1B;
+}
+
+/* ── Base Reset ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--erp-neutral-text);
+  background-color: var(--erp-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb  { background: var(--scrollbar-thumb); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--brand-primary); }
+
+/* ── Focus ring ─────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* ── Selection ──────────────────────────────────────────── */
+::selection {
+  background: var(--brand-primary-light);
+  color: var(--brand-primary-dark);
+}
+
+/* ── Utility ─────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border-width: 0;
+}
