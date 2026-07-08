@@ -1,0 +1,8 @@
+# Local runtime data (MongoDB dev database files)
+.data/
+
+# OS
+.DS_Store
+
+# Node
+node_modules/

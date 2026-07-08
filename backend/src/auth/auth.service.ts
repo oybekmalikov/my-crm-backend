@@ -4,12 +4,31 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { Response } from 'express';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { SignInDto } from './dto/sign-in.dto';
+
+/**
+ * `ACCESS_TOKEN_TIME`/`REFRESH_TOKEN_TIME` are validated at bootstrap by
+ * `envValidationSchema` (see `src/config/env.validation.ts`) against a
+ * `\d+(ms|s|m|h|d|w|y)?` pattern, so by the time this runs the value is
+ * guaranteed to be a valid jsonwebtoken `expiresIn` string. This helper just
+ * documents/asserts that instead of silently casting with `as any`.
+ */
+function jwtExpiresIn(
+  value: string | undefined,
+  envVarName: string,
+): JwtSignOptions['expiresIn'] {
+  if (!value) {
+    throw new Error(
+      `Missing required environment variable: ${envVarName}. This should have been caught by env validation at startup.`,
+    );
+  }
+  return value as JwtSignOptions['expiresIn'];
+}
 
 @Injectable()
 export class AuthService {
@@ -29,11 +48,17 @@ export class AuthService {
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: process.env.ACCESS_TOKEN_KEY,
-        expiresIn: process.env.ACCESS_TOKEN_TIME as any,
+        expiresIn: jwtExpiresIn(
+          process.env.ACCESS_TOKEN_TIME,
+          'ACCESS_TOKEN_TIME',
+        ),
       }),
       this.jwtService.signAsync(payload, {
         secret: process.env.REFRESH_TOKEN_KEY,
-        expiresIn: process.env.REFRESH_TOKEN_TIME as any,
+        expiresIn: jwtExpiresIn(
+          process.env.REFRESH_TOKEN_TIME,
+          'REFRESH_TOKEN_TIME',
+        ),
       }),
     ]);
     return {
