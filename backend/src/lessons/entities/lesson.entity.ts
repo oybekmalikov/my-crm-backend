@@ -18,6 +18,10 @@ export class Lesson {
   @Prop({ required: true, type: MongooseSchema.Types.ObjectId, ref: 'Group' })
   groupId: string;
 
+  @ApiProperty({ example: 'room_id_here', description: 'Room ID' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Room', default: null })
+  roomId: string | null;
+
   @ApiProperty({ example: 'scheduled', description: 'Status' })
   @Prop({
     required: true,
@@ -30,9 +34,50 @@ export class Lesson {
   @Prop({ required: true })
   date: string;
 
+  @ApiProperty({ example: '09:00', description: 'Start time (HH:mm)' })
+  @Prop({ type: String, default: null })
+  startTime: string | null;
+
+  @ApiProperty({ example: '11:00', description: 'End time (HH:mm)' })
+  @Prop({ type: String, default: null })
+  endTime: string | null;
+
   @ApiProperty({ example: 'lesson', description: 'Type' })
   @Prop({ required: true, enum: ['lesson', 'exam'], default: 'lesson' })
   type: string;
+
+  @ApiProperty({ description: 'Reason for cancellation' })
+  @Prop({ type: String, default: null })
+  cancellationReason: string | null;
+
+  @ApiProperty({ description: 'Staff who cancelled the lesson' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Staff', default: null })
+  cancelledBy: string | null;
+
+  @ApiProperty({ description: 'Substitute teacher for this lesson' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Staff', default: null })
+  substituteTeacherId: string | null;
+
+  @ApiProperty({ description: 'History of date/time reschedules' })
+  @Prop({
+    type: [
+      {
+        previousDate: String,
+        previousStartTime: String,
+        previousEndTime: String,
+        rescheduledAt: { type: Date, default: Date.now },
+        rescheduledBy: { type: MongooseSchema.Types.ObjectId, ref: 'Staff' },
+      },
+    ],
+    default: [],
+  })
+  rescheduleHistory: Array<{
+    previousDate: string;
+    previousStartTime: string | null;
+    previousEndTime: string | null;
+    rescheduledAt: Date;
+    rescheduledBy: string;
+  }>;
 }
 
 export const LessonSchema = SchemaFactory.createForClass(Lesson);

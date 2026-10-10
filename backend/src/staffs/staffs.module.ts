@@ -10,5 +10,6 @@ import { StaffsService } from './staffs.service';
   ],
   controllers: [StaffsController],
   providers: [StaffsService],
+  exports: [StaffsService],
 })
 export class StaffsModule {}

@@ -12,6 +12,10 @@ export class BudgetTransaction {
 
   @ApiProperty({ example: 'payment_type_id_here', description: 'Payment Type ID' })
   @Prop({ required: true, type: MongooseSchema.Types.ObjectId, ref: 'PaymentType' })
+  paymentTypeId: string;
+
+  @ApiProperty({ example: 'category_id_here', description: 'Budget Category ID' })
+  @Prop({ required: true, type: MongooseSchema.Types.ObjectId, ref: 'BudgetCategory' })
   categoryId: string;
 
   @ApiProperty({ example: 'student_login_123', description: 'Source ID/Login' })

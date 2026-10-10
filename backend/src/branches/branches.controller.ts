@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { BranchesService } from './branches.service';
 import { CreateBranchDto } from './dto/create-branch.dto';
 import { UpdateBranchDto } from './dto/update-branch.dto';
@@ -11,6 +12,7 @@ export class BranchesController {
 
   @ApiOperation({ summary: 'Create a branch', description: 'Add a new branch' })
   @ApiResponse({ status: 201, description: 'Branch created successfully' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Post()
   create(@Body() createBranchDto: CreateBranchDto) {
     return this.branchesService.create(createBranchDto);
@@ -37,6 +39,7 @@ export class BranchesController {
   @ApiOperation({ summary: 'Update branch' })
   @ApiResponse({ status: 200, description: 'Branch updated successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateBranchDto: UpdateBranchDto) {
     return this.branchesService.update(id, updateBranchDto);
@@ -45,6 +48,7 @@ export class BranchesController {
   @ApiOperation({ summary: 'Delete branch' })
   @ApiResponse({ status: 200, description: 'Branch deleted successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.branchesService.remove(id);

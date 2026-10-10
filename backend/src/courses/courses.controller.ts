@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
@@ -11,6 +12,7 @@ export class CoursesController {
 
   @ApiOperation({ summary: 'Create a course', description: 'Add a new course' })
   @ApiResponse({ status: 201, description: 'Course created successfully' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Post()
   create(@Body() createCourseDto: CreateCourseDto) {
     return this.coursesService.create(createCourseDto);
@@ -37,6 +39,7 @@ export class CoursesController {
   @ApiOperation({ summary: 'Update course' })
   @ApiResponse({ status: 200, description: 'Course updated successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateCourseDto: UpdateCourseDto) {
     return this.coursesService.update(id, updateCourseDto);
@@ -45,6 +48,7 @@ export class CoursesController {
   @ApiOperation({ summary: 'Delete course' })
   @ApiResponse({ status: 200, description: 'Course deleted successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.coursesService.remove(id);

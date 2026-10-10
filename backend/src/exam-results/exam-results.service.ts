@@ -1,6 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { StudentsService } from '../students/students.service';
+import {
+  StudentHomework,
+  StudentHomeworkDocument,
+} from '../student-homeworks/entities/student-homework.entity';
 import { CreateExamResultDto } from './dto/create-exam-result.dto';
 import { UpdateExamResultDto } from './dto/update-exam-result.dto';
 import { ExamResult, ExamResultDocument } from './entities/exam-result.entity';
@@ -9,10 +14,13 @@ import { ExamResult, ExamResultDocument } from './entities/exam-result.entity';
 export class ExamResultsService {
   constructor(
     @InjectModel(ExamResult.name) private examResultModel: Model<ExamResultDocument>,
+    @InjectModel(StudentHomework.name) private studentHomeworkModel: Model<StudentHomeworkDocument>,
+    private readonly studentsService: StudentsService,
   ) {}
 
   async create(createExamResultDto: CreateExamResultDto) {
     const examResult = await this.examResultModel.create(createExamResultDto);
+    await this.recalculateStudentAverage(createExamResultDto.workId);
     return {
       message: 'EXAM_RESULT.CREATED',
       data: examResult,
@@ -71,6 +79,7 @@ export class ExamResultsService {
     if (!examResult) {
       throw new NotFoundException('EXAM_RESULT.NOT_FOUND');
     }
+    await this.recalculateStudentAverage(examResult.workId.toString());
     return {
       message: 'EXAM_RESULT.UPDATED',
       data: examResult,
@@ -88,5 +97,11 @@ export class ExamResultsService {
       data: { affected: 1 },
       success: true,
     };
+  }
+
+  private async recalculateStudentAverage(workId: string) {
+    const sh = await this.studentHomeworkModel.findById(workId).exec();
+    if (!sh) return;
+    await this.studentsService.recalculateAverageMark(sh.studentId.toString());
   }
 }

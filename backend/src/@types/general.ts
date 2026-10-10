@@ -12,4 +12,5 @@ export type RolesType =
   | 'ADMIN'
   | 'STUDENT'
   | 'TEACHER'
-  | 'STAFF';
+  | 'STAFF'
+  | 'PARENT';

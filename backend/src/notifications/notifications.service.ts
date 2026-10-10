@@ -1,6 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import {
+  NotificationTemplateKey,
+  renderNotificationTemplate,
+} from '../common/constants/notification-templates';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
 import { Notification, NotificationDocument } from './entities/notification.entity';
@@ -19,6 +23,20 @@ export class NotificationsService {
       data: notification,
       success: true,
     };
+  }
+
+  async createFromTemplate(
+    key: NotificationTemplateKey,
+    userId: string,
+    vars: Record<string, string | number> = {},
+  ) {
+    const rendered = renderNotificationTemplate(key, vars);
+    return this.create({
+      userId,
+      title: rendered.title,
+      message: rendered.message,
+      type: rendered.type,
+    });
   }
 
   async findAll(limit: number = 10, page: number = 1, userId?: string) {
@@ -94,6 +112,17 @@ export class NotificationsService {
     return {
       message: 'NOTIFICATION.MARKED_AS_READ',
       data: notification,
+      success: true,
+    };
+  }
+
+  async markAllAsRead(userId: string) {
+    const result = await this.notificationModel
+      .updateMany({ userId, isRead: false }, { isRead: true })
+      .exec();
+    return {
+      message: 'NOTIFICATION.ALL_MARKED_AS_READ',
+      data: { modified: result.modifiedCount },
       success: true,
     };
   }

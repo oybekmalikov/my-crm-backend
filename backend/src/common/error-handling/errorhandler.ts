@@ -24,8 +24,19 @@ export class ErrorHandler implements ExceptionFilter {
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
+    // Always log the full error server-side for debugging.
+    if (!(exception instanceof HttpException)) {
+      console.error(exception);
+    }
+
+    // Never leak internal error details (stack traces, raw exception
+    // objects, driver error messages) to API clients for unhandled/5xx
+    // errors — only HttpExceptions raised deliberately by application code
+    // carry a client-safe message.
     const message =
-      exception instanceof HttpException ? exception.getResponse() : exception;
+      exception instanceof HttpException
+        ? exception.getResponse()
+        : { message: 'INTERNAL_SERVER_ERROR' };
 
     response.status(status).json({
       statusCode: this.customStatus || status,

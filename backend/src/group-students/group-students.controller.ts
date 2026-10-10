@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { GroupStudentsService } from './group-students.service';
 import { CreateGroupStudentDto } from './dto/create-group-student.dto';
 import { UpdateGroupStudentDto } from './dto/update-group-student.dto';
@@ -11,6 +12,7 @@ export class GroupStudentsController {
 
   @ApiOperation({ summary: 'Create a group-student link', description: 'Add a student to a group' })
   @ApiResponse({ status: 201, description: 'Link created successfully' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Post()
   create(@Body() createGroupStudentDto: CreateGroupStudentDto) {
     return this.groupStudentsService.create(createGroupStudentDto);
@@ -26,6 +28,36 @@ export class GroupStudentsController {
     return this.groupStudentsService.findAll(limit, page);
   }
 
+  @ApiOperation({ summary: 'Get group capacity info (available seats)' })
+  @ApiParam({ name: 'groupId', type: 'string', required: true })
+  @Get('capacity/:groupId')
+  getCapacityInfo(@Param('groupId') groupId: string) {
+    return this.groupStudentsService.getCapacityInfo(groupId);
+  }
+
+  @ApiOperation({ summary: 'Transfer student to another group' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
+  @Post('transfer')
+  transferStudent(
+    @Body('studentId') studentId: string,
+    @Body('fromGroupId') fromGroupId: string,
+    @Body('toGroupId') toGroupId: string,
+  ) {
+    return this.groupStudentsService.transferStudent(studentId, fromGroupId, toGroupId);
+  }
+
+  @ApiOperation({ summary: 'Exclude student from group with reason' })
+  @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
+  @Patch(':id/exclude')
+  excludeStudent(
+    @Param('id') id: string,
+    @Body('reason') reason: string,
+    @Body('excludedBy') excludedBy: string,
+  ) {
+    return this.groupStudentsService.excludeStudent(id, reason, excludedBy);
+  }
+
   @ApiOperation({ summary: 'Get group-student by ID' })
   @ApiResponse({ status: 200, description: 'Found' })
   @ApiParam({ name: 'id', type: 'string', required: true })
@@ -37,6 +69,7 @@ export class GroupStudentsController {
   @ApiOperation({ summary: 'Update group-student' })
   @ApiResponse({ status: 200, description: 'Updated successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateGroupStudentDto: UpdateGroupStudentDto) {
     return this.groupStudentsService.update(id, updateGroupStudentDto);
@@ -45,6 +78,7 @@ export class GroupStudentsController {
   @ApiOperation({ summary: 'Delete group-student' })
   @ApiResponse({ status: 200, description: 'Deleted successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.groupStudentsService.remove(id);

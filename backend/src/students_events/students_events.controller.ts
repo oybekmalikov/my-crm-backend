@@ -9,6 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { CreateStudentsEventDto } from './dto/create-students_event.dto';
 import { UpdateStudentsEventDto } from './dto/update-students_event.dto';
 import { StudentsEventsService } from './students_events.service';
@@ -22,6 +23,7 @@ export class StudentsEventsController {
     description: 'Set student attended',
   })
   @ApiResponse({ status: 200, type: Object })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch('attendence/:id')
   setStudentAttended(
     @Param('id') id: string,
@@ -51,6 +53,7 @@ export class StudentsEventsController {
     description: 'Create student event',
   })
   @ApiResponse({ status: 200, type: CreateStudentsEventDto })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Post()
   create(@Body() createStudentsEventDto: CreateStudentsEventDto) {
     return this.studentsEventsService.create(createStudentsEventDto);
@@ -91,6 +94,7 @@ export class StudentsEventsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id')
   update(
     @Param('id') id: string,
@@ -109,6 +113,7 @@ export class StudentsEventsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.studentsEventsService.remove(id);

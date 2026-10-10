@@ -15,6 +15,6 @@ export class CreateGroupStudentDto {
   @ApiProperty({ example: 'studying' })
   @IsOptional()
   @IsString()
-  @IsEnum(['studying', 'completed', 'excluded'])
+  @IsEnum(['studying', 'completed', 'excluded', 'waitlisted'])
   status?: string;
 }

@@ -1,6 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { StudentsService } from '../students/students.service';
+import {
+  StudentHomework,
+  StudentHomeworkDocument,
+} from '../student-homeworks/entities/student-homework.entity';
 import { CreateHomeworkResultDto } from './dto/create-homework-result.dto';
 import { UpdateHomeworkResultDto } from './dto/update-homework-result.dto';
 import { HomeworkResult, HomeworkResultDocument } from './entities/homework-result.entity';
@@ -9,10 +14,13 @@ import { HomeworkResult, HomeworkResultDocument } from './entities/homework-resu
 export class HomeworkResultsService {
   constructor(
     @InjectModel(HomeworkResult.name) private homeworkResultModel: Model<HomeworkResultDocument>,
+    @InjectModel(StudentHomework.name) private studentHomeworkModel: Model<StudentHomeworkDocument>,
+    private readonly studentsService: StudentsService,
   ) {}
 
   async create(createHomeworkResultDto: CreateHomeworkResultDto) {
     const homeworkResult = await this.homeworkResultModel.create(createHomeworkResultDto);
+    await this.postResultActions(createHomeworkResultDto.studentHomeworkId, homeworkResult.mark, homeworkResult.status);
     return {
       message: 'HOMEWORK_RESULT.CREATED',
       data: homeworkResult,
@@ -71,6 +79,11 @@ export class HomeworkResultsService {
     if (!homeworkResult) {
       throw new NotFoundException('HOMEWORK_RESULT.NOT_FOUND');
     }
+    await this.postResultActions(
+      homeworkResult.studentHomeworkId.toString(),
+      homeworkResult.mark,
+      homeworkResult.status,
+    );
     return {
       message: 'HOMEWORK_RESULT.UPDATED',
       data: homeworkResult,
@@ -88,5 +101,22 @@ export class HomeworkResultsService {
       data: { affected: 1 },
       success: true,
     };
+  }
+
+  private async postResultActions(
+    studentHomeworkId: string,
+    mark: number,
+    status: string,
+  ) {
+    const sh = await this.studentHomeworkModel.findById(studentHomeworkId).exec();
+    if (!sh) return;
+
+    const studentId = sh.studentId.toString();
+    await this.studentsService.recalculateAverageMark(studentId);
+
+    if (status === 'accepted' && mark >= 80) {
+      const xpBonus = mark >= 95 ? 50 : mark >= 90 ? 30 : 15;
+      await this.studentsService.updateXP_Points(studentId, xpBonus, 0, 'homework');
+    }
   }
 }

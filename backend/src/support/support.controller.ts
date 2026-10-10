@@ -8,6 +8,7 @@ import {
   Delete,
   Query,
 } from '@nestjs/common';
+import { Roles } from '../common/decorators/roles-decorator';
 import { SupportService } from './support.service';
 import { CreateSupportDto } from './dto/create-support.dto';
 import { UpdateSupportDto } from './dto/update-support.dto';
@@ -43,18 +44,21 @@ export class SupportController {
     return this.supportService.findOne(id);
   }
 
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id')
   @ApiOperation({ summary: 'Update a support message' })
   update(@Param('id') id: string, @Body() updateSupportDto: UpdateSupportDto) {
     return this.supportService.update(id, updateSupportDto);
   }
 
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id/view')
   @ApiOperation({ summary: 'Mark a support message as viewed' })
   markAsViewed(@Param('id') id: string) {
     return this.supportService.markAsViewed(id);
   }
 
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Delete(':id')
   @ApiOperation({ summary: 'Soft delete a support message' })
   remove(@Param('id') id: string) {

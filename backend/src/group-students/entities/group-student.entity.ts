@@ -15,8 +15,24 @@ export class GroupStudent {
   studentId: string;
 
   @ApiProperty({ example: 'studying', description: 'Status' })
-  @Prop({ required: true, enum: ['studying', 'completed', 'excluded'], default: 'studying' })
+  @Prop({ required: true, enum: ['studying', 'completed', 'excluded', 'waitlisted'], default: 'studying' })
   status: string;
+
+  @ApiProperty({ example: 'To\'lov qilmadi', description: 'Reason for exclusion' })
+  @Prop({ type: String, default: null })
+  exclusionReason: string | null;
+
+  @ApiProperty({ description: 'When the student was excluded' })
+  @Prop({ type: Date, default: null })
+  excludedAt: Date | null;
+
+  @ApiProperty({ description: 'Staff who excluded the student' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Staff', default: null })
+  excludedBy: string | null;
+
+  @ApiProperty({ description: 'Previous group when transferred' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Group', default: null })
+  transferredFromGroupId: string | null;
 }
 
 export const GroupStudentSchema = SchemaFactory.createForClass(GroupStudent);

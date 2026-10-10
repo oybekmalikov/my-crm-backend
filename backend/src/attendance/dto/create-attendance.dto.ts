@@ -23,9 +23,9 @@ export class CreateAttendanceDto {
   @IsMongoId()
   lessonId: string;
 
-  @ApiProperty({ example: true })
+  @ApiProperty({ example: 'present', enum: ['present', 'absent', 'pending', 'late'] })
   @IsNotEmpty()
-  @IsEnum(['participate', 'pending', 'did_not_participate'])
+  @IsEnum(['present', 'absent', 'pending', 'late'])
   status: string;
 
   @ApiProperty({ example: 0 })

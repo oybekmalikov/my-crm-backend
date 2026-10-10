@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { Event, EventDocument } from '../events/entities/event.entity';
 import { StudentsService } from '../students/students.service';
 import { CreateStudentsEventDto } from './dto/create-students_event.dto';
 import { UpdateStudentsEventDto } from './dto/update-students_event.dto';
@@ -14,10 +15,36 @@ export class StudentsEventsService {
   constructor(
     @InjectModel(StudentsEvent.name)
     private studentsEventModel: Model<StudentsEventDocument>,
+    @InjectModel(Event.name)
+    private eventModel: Model<EventDocument>,
     private readonly studentsService: StudentsService,
   ) {}
 
   async create(createStudentsEventDto: CreateStudentsEventDto) {
+    const { studentId, eventId } = createStudentsEventDto;
+
+    // Guard against double-registration
+    const existing = await this.studentsEventModel
+      .findOne({ studentId, eventId })
+      .exec();
+    if (existing) {
+      throw new ConflictException('STUDENT_EVENT.ALREADY_REGISTERED');
+    }
+
+    // Capacity check
+    const event = await this.eventModel.findById(eventId).exec();
+    if (!event) {
+      throw new NotFoundException('EVENT.NOT_FOUND');
+    }
+    if (event.availablePlaces <= 0) {
+      throw new BadRequestException('STUDENT_EVENT.NO_AVAILABLE_PLACES');
+    }
+
+    // Decrement availablePlaces atomically
+    await this.eventModel
+      .findByIdAndUpdate(eventId, { $inc: { availablePlaces: -1 } })
+      .exec();
+
     const studentEvent = await this.studentsEventModel.create(
       createStudentsEventDto,
     );

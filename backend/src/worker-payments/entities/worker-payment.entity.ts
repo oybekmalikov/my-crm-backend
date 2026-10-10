@@ -15,11 +15,11 @@ export class WorkerPayment {
   amount: number;
 
   @ApiProperty({ example: '2025-01-01T12:00:00Z', description: 'Payment Date' })
-  @Prop({ required: true })
-  paymentDate: Date;
+  @Prop({ type: Date, default: null })
+  paymentDate: Date | null;
 
   @ApiProperty({ example: 'card', description: 'Payment Type' })
-  @Prop({ required: true })
+  @Prop({ default: '' })
   paymentType: string;
 
   @ApiProperty({ example: 'January Salary', description: 'Notes' })
@@ -27,8 +27,16 @@ export class WorkerPayment {
   notes: string;
 
   @ApiProperty({ example: 'completed', description: 'Status' })
-  @Prop({ required: true, enum: ['pending', 'completed', 'failed', 'refunded'], default: 'completed' })
+  @Prop({ required: true, enum: ['pending', 'completed', 'failed', 'refunded'], default: 'pending' })
   status: string;
+
+  @ApiProperty({ example: 2025, description: 'Payroll year' })
+  @Prop({ default: null, type: Number })
+  payrollYear: number | null;
+
+  @ApiProperty({ example: 1, description: 'Payroll month (1-12)' })
+  @Prop({ default: null, type: Number })
+  payrollMonth: number | null;
 
   @ApiProperty({ example: false, description: 'Is Deleted (Soft delete)' })
   @Prop({ default: false })

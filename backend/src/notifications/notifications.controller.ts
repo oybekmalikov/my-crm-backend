@@ -9,6 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
 import { NotificationsService } from './notifications.service';
@@ -18,6 +19,7 @@ import { NotificationsService } from './notifications.service';
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Post()
   @ApiOperation({ summary: 'Create a new notification' })
   create(@Body() createNotificationDto: CreateNotificationDto) {
@@ -37,12 +39,19 @@ export class NotificationsController {
     return this.notificationsService.findAll(limit || 10, page || 1, userId);
   }
 
+  @Patch('read-all/:userId')
+  @ApiOperation({ summary: 'Mark all notifications as read for a user' })
+  markAllAsRead(@Param('userId') userId: string) {
+    return this.notificationsService.markAllAsRead(userId);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a single notification by ID' })
   findOne(@Param('id') id: string) {
     return this.notificationsService.findOne(id);
   }
 
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id')
   @ApiOperation({ summary: 'Update a notification' })
   update(
@@ -52,6 +61,7 @@ export class NotificationsController {
     return this.notificationsService.update(id, updateNotificationDto);
   }
 
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a notification' })
   remove(@Param('id') id: string) {

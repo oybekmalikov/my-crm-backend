@@ -9,6 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { CreateStaffDto } from './dto/create-staff.dto';
 import { UpdateStaffDto } from './dto/update-staff.dto';
 import { StaffsService } from './staffs.service';
@@ -27,6 +28,7 @@ export class StaffsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch('salary/:id')
   updateSalary(@Param('id') id: string, @Body('newSalary') newSalary: number) {
     return this.staffService.updateStaffsSalary(id, newSalary);
@@ -42,6 +44,7 @@ export class StaffsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch('position/:id')
   updatePosition(
     @Param('id') id: string,
@@ -60,6 +63,7 @@ export class StaffsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch('salary/paid/:id')
   setSalaryToPaid(@Param('id') id: string) {
     return this.staffService.setStaffsSalaryToPaid(id);
@@ -73,6 +77,7 @@ export class StaffsController {
     status: 201,
     description: 'Successfully created a new staff',
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Post()
   create(@Body() createStaffDto: CreateStaffDto) {
     return this.staffService.create(createStaffDto);
@@ -142,6 +147,7 @@ export class StaffsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updatestaffDto: UpdateStaffDto) {
     return this.staffService.update(id, updatestaffDto);
@@ -160,6 +166,7 @@ export class StaffsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.staffService.remove(id);

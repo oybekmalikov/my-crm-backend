@@ -8,6 +8,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { EventsService } from './events.service';
@@ -29,6 +30,7 @@ export class EventsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch('params/:id')
   updateEventParams(
     @Param('id') id: string,
@@ -43,11 +45,13 @@ export class EventsController {
       newTime,
     );
   }
+
   @ApiOperation({
     summary: 'Add event',
     description: 'Add event',
   })
   @ApiResponse({ status: 201, description: 'Event added successfully' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Post()
   create(@Body() createEventDto: CreateEventDto) {
     return this.eventsService.create(createEventDto);
@@ -88,6 +92,7 @@ export class EventsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateEventDto: UpdateEventDto) {
     return this.eventsService.update(id, updateEventDto);
@@ -103,6 +108,7 @@ export class EventsController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.eventsService.remove(id);

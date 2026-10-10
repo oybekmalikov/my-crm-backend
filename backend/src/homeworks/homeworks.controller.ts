@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { HomeworksService } from './homeworks.service';
 import { CreateHomeworkDto } from './dto/create-homework.dto';
 import { UpdateHomeworkDto } from './dto/update-homework.dto';
@@ -11,6 +12,7 @@ export class HomeworksController {
 
   @ApiOperation({ summary: 'Create homework' })
   @ApiResponse({ status: 201, description: 'Created successfully' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Post()
   create(@Body() createHomeworkDto: CreateHomeworkDto) {
     return this.homeworksService.create(createHomeworkDto);
@@ -37,6 +39,7 @@ export class HomeworksController {
   @ApiOperation({ summary: 'Update homework' })
   @ApiResponse({ status: 200, description: 'Updated successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateHomeworkDto: UpdateHomeworkDto) {
     return this.homeworksService.update(id, updateHomeworkDto);
@@ -45,6 +48,7 @@ export class HomeworksController {
   @ApiOperation({ summary: 'Delete homework' })
   @ApiResponse({ status: 200, description: 'Deleted successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.homeworksService.remove(id);

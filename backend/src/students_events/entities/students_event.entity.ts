@@ -36,7 +36,7 @@ export class StudentsEvent {
     example: true,
     description: "This is the student's attendance status",
   })
-  @Prop({ defaul: 'SCHEDULED' })
+  @Prop({ default: 'SCHEDULED' })
   status: string;
 }
 

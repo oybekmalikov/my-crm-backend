@@ -27,7 +27,7 @@ export class Lead {
   source: string;
 
   @ApiProperty({ example: 'new', description: 'Lead Status' })
-  @Prop({ enum: ['new', 'contacted', 'trial', 'registered', 'lost'], default: 'new' })
+  @Prop({ enum: ['new', 'contacted', 'trial', 'registered', 'lost', 'converted'], default: 'new' })
   status: string;
 
   @ApiProperty({ example: 'Wants to study in the evening', description: 'Notes / Questions' })
@@ -41,6 +41,26 @@ export class Lead {
   @ApiProperty({ example: '2025-01-01T12:00:00Z', description: 'Next Contact Date' })
   @Prop()
   nextContactDate: Date;
+
+  @ApiProperty({ example: 'student_id_here', description: 'Linked Student ID after conversion' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Student', default: null })
+  studentId: string | null;
+
+  @ApiProperty({ example: 35, description: 'Lead score (0-100) based on activity and status' })
+  @Prop({ default: 0, min: 0, max: 100 })
+  score: number;
+
+  @ApiProperty({ example: 'warm', description: 'Lead interest bucket derived from score' })
+  @Prop({ enum: ['cold', 'warm', 'hot'], default: 'cold' })
+  scoreLevel: string;
+
+  @ApiProperty({
+    example: '2026-07-08T10:25:00Z',
+    description: 'Latest tracked CRM interaction date',
+    required: false,
+  })
+  @Prop({ type:String ,default: null })
+  lastActivityAt: Date | null;
 }
 
 export const LeadSchema = SchemaFactory.createForClass(Lead);

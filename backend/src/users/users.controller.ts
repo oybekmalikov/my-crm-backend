@@ -16,8 +16,10 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { Request } from 'express';
+import { Roles } from '../common/decorators/roles-decorator';
 import { FileUploadService } from '../common/services/file-upload.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
@@ -53,6 +55,25 @@ export class UsersController {
     status: 200,
     description: 'Profile image uploaded successfully',
   })
+  @ApiOperation({
+    summary: 'Update own profile',
+    description:
+      'Self-service update of the authenticated user\'s own name/email fields. Login, phone, password, and role must go through their dedicated routes.',
+  })
+  @ApiResponse({ status: 200, description: 'Profile updated successfully.' })
+  @Patch('profile')
+  updateProfile(@Body() dto: UpdateProfileDto, @Req() req: Request) {
+    const user = (req as any).user;
+    if (!user) {
+      throw new ForbiddenException({
+        uz: 'Foydalanuvchi topilmadi',
+        ru: 'Пользователь не найден',
+        en: 'User not found',
+      });
+    }
+    return this.usersService.updateProfile(user.userId, dto);
+  }
+
   @Post('upload-avatar')
   @UseInterceptors(
     FileInterceptor('avatar', new FileUploadService().getMulterConfig()),
@@ -68,15 +89,15 @@ export class UsersController {
         en: 'File not uploaded',
       });
     }
-    // const user = (req as any).user;
-    // if (!user) {
-    //   throw new ForbiddenException({
-    //     uz: 'Foydalanuvchi topilmadi',
-    //     ru: 'Пользователь н е найден',
-    //     en: 'User not found',
-    //   });
-    // }
-    return this.usersService.uploadUserAvatar('6a4b715dc74c70a7338592f0', file);
+    const user = (req as any).user;
+    if (!user) {
+      throw new ForbiddenException({
+        uz: 'Foydalanuvchi topilmadi',
+        ru: 'Пользователь не найден',
+        en: 'User not found',
+      });
+    }
+    return this.usersService.uploadUserAvatar(user.userId, file);
   }
   @ApiOperation({
     summary: 'Delete user profile image',
@@ -96,7 +117,7 @@ export class UsersController {
         en: 'User not found',
       });
     }
-    return this.usersService.deleteUserAvatar(user.id);
+    return this.usersService.deleteUserAvatar(user.userId);
   }
 
   @ApiOperation({
@@ -108,8 +129,19 @@ export class UsersController {
     status: 201,
     description: 'The user has been successfully created.',
   })
+  @Roles('SUPERADMIN', 'ADMIN')
   @Post()
-  create(@Body() createUserDto: CreateUserDto) {
+  create(@Body() createUserDto: CreateUserDto, @Req() req: Request) {
+    const requester = (req as any).user;
+    // Prevent privilege escalation: an ADMIN could otherwise create another
+    // ADMIN/SUPERADMIN account for themselves. Only SUPERADMIN may create
+    // accounts with those two roles.
+    if (
+      ['SUPERADMIN', 'ADMIN'].includes(createUserDto.role) &&
+      requester?.role !== 'SUPERADMIN'
+    ) {
+      throw new ForbiddenException({ message: 'USER.CANNOT_ASSIGN_ROLE' });
+    }
     return this.usersService.create(createUserDto);
   }
 
@@ -121,6 +153,7 @@ export class UsersController {
     status: 200,
     description: 'All users have been successfully fetched.',
   })
+  @Roles('SUPERADMIN', 'ADMIN')
   @Get()
   findAll(@Query('page') page: string, @Query('limit') limit: string) {
     return this.usersService.findAll(+limit, +page);
@@ -139,6 +172,7 @@ export class UsersController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN')
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id);
@@ -158,6 +192,7 @@ export class UsersController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(id, updateUserDto);
@@ -177,6 +212,7 @@ export class UsersController {
     type: 'number',
     required: true,
   })
+  @Roles('SUPERADMIN', 'ADMIN')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);

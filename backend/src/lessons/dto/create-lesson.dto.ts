@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, IsEnum, IsOptional, IsMongoId } from 'class-validator';
 
 export class CreateLessonDto {
@@ -17,10 +17,10 @@ export class CreateLessonDto {
   @IsMongoId()
   groupId: string;
 
-  @ApiProperty({ example: 'room_id_here' })
-  @IsNotEmpty()
+  @ApiPropertyOptional({ example: 'room_id_here' })
+  @IsOptional()
   @IsMongoId()
-  roomId: string;
+  roomId?: string;
 
   @ApiProperty({ example: 'scheduled' })
   @IsOptional()
@@ -32,6 +32,16 @@ export class CreateLessonDto {
   @IsNotEmpty()
   @IsString()
   date: string;
+
+  @ApiPropertyOptional({ example: '09:00' })
+  @IsOptional()
+  @IsString()
+  startTime?: string;
+
+  @ApiPropertyOptional({ example: '11:00' })
+  @IsOptional()
+  @IsString()
+  endTime?: string;
 
   @ApiProperty({ example: 'lesson' })
   @IsOptional()

@@ -52,8 +52,8 @@ export class Event {
     example: 150,
     description: 'This is the number of available places for the event',
   })
-  @Prop({ unique: true, required: true })
-  availablePlaces: string;
+  @Prop({ required: true })
+  availablePlaces: number;
 
   @ApiProperty({
     example: '10.10.2025',

@@ -177,6 +177,20 @@ export class CreateUserDto {
   avatarUrl?: string;
 
   @ApiProperty({
+    example: 'ali.aliyev@example.com',
+    description:
+      "This user's email address (optional, used for password resets and notifications)",
+  })
+  @IsOptional()
+  @IsString({
+    message: () =>
+      JSON.stringify({
+        message: 'USER.EMAIL_MUST_BE_TEXT',
+      }),
+  })
+  email?: string;
+
+  @ApiProperty({
     example: 'USER',
     description: "This user's role",
   })
@@ -186,7 +200,7 @@ export class CreateUserDto {
         message: 'USER.ROLE_MUST_BE_TEXT',
       }),
   })
-  @IsEnum(['SUPERADMIN', 'ADMIN', 'STUDENT', 'TEACHER', 'STAFF'], {
+  @IsEnum(['SUPERADMIN', 'ADMIN', 'STUDENT', 'TEACHER', 'STAFF', 'PARENT'], {
     message: () => JSON.stringify({ message: 'USER.ROLE_MUST_BE_VALID_ENUM' }),
   })
   role: RolesType;

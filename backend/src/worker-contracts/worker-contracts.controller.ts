@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { WorkerContractsService } from './worker-contracts.service';
 import { CreateWorkerContractDto } from './dto/create-worker-contract.dto';
 import { UpdateWorkerContractDto } from './dto/update-worker-contract.dto';
@@ -11,6 +12,7 @@ export class WorkerContractsController {
 
   @ApiOperation({ summary: 'Create worker contract' })
   @ApiResponse({ status: 201, description: 'Created successfully' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Post()
   create(@Body() createWorkerContractDto: CreateWorkerContractDto) {
     return this.workerContractsService.create(createWorkerContractDto);
@@ -37,6 +39,7 @@ export class WorkerContractsController {
   @ApiOperation({ summary: 'Update worker contract' })
   @ApiResponse({ status: 200, description: 'Updated successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateWorkerContractDto: UpdateWorkerContractDto) {
     return this.workerContractsService.update(id, updateWorkerContractDto);
@@ -45,6 +48,7 @@ export class WorkerContractsController {
   @ApiOperation({ summary: 'Delete worker contract' })
   @ApiResponse({ status: 200, description: 'Deleted successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.workerContractsService.remove(id);

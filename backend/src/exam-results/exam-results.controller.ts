@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { ExamResultsService } from './exam-results.service';
 import { CreateExamResultDto } from './dto/create-exam-result.dto';
 import { UpdateExamResultDto } from './dto/update-exam-result.dto';
@@ -11,6 +12,7 @@ export class ExamResultsController {
 
   @ApiOperation({ summary: 'Create exam result' })
   @ApiResponse({ status: 201, description: 'Created successfully' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Post()
   create(@Body() createExamResultDto: CreateExamResultDto) {
     return this.examResultsService.create(createExamResultDto);
@@ -37,6 +39,7 @@ export class ExamResultsController {
   @ApiOperation({ summary: 'Update exam result' })
   @ApiResponse({ status: 200, description: 'Updated successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateExamResultDto: UpdateExamResultDto) {
     return this.examResultsService.update(id, updateExamResultDto);
@@ -45,6 +48,7 @@ export class ExamResultsController {
   @ApiOperation({ summary: 'Delete exam result' })
   @ApiResponse({ status: 200, description: 'Deleted successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF', 'TEACHER')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.examResultsService.remove(id);

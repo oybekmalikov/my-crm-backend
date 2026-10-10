@@ -10,5 +10,6 @@ import { EventsService } from './events.service';
   ],
   controllers: [EventsController],
   providers: [EventsService],
+  exports: [MongooseModule],
 })
 export class EventsModule {}

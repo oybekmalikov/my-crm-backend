@@ -116,7 +116,7 @@ export class CreateEventDto {
         }),
     },
   )
-  availablePlaces: string;
+  availablePlaces: number;
 
   @ApiProperty({
     example: '10-10-2025',

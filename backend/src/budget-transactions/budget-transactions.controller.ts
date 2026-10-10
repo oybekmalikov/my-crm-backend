@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Roles } from '../common/decorators/roles-decorator';
 import { BudgetTransactionsService } from './budget-transactions.service';
 import { CreateBudgetTransactionDto } from './dto/create-budget-transaction.dto';
 import { UpdateBudgetTransactionDto } from './dto/update-budget-transaction.dto';
@@ -11,6 +12,7 @@ export class BudgetTransactionsController {
 
   @ApiOperation({ summary: 'Create budget transaction' })
   @ApiResponse({ status: 201, description: 'Created successfully' })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Post()
   create(@Body() createBudgetTransactionDto: CreateBudgetTransactionDto) {
     return this.budgetTransactionsService.create(createBudgetTransactionDto);
@@ -37,6 +39,7 @@ export class BudgetTransactionsController {
   @ApiOperation({ summary: 'Update budget transaction' })
   @ApiResponse({ status: 200, description: 'Updated successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateBudgetTransactionDto: UpdateBudgetTransactionDto) {
     return this.budgetTransactionsService.update(id, updateBudgetTransactionDto);
@@ -45,6 +48,7 @@ export class BudgetTransactionsController {
   @ApiOperation({ summary: 'Delete budget transaction' })
   @ApiResponse({ status: 200, description: 'Deleted successfully' })
   @ApiParam({ name: 'id', type: 'string', required: true })
+  @Roles('SUPERADMIN', 'ADMIN', 'STAFF')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.budgetTransactionsService.remove(id);

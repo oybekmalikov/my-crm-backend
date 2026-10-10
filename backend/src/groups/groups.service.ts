@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Course, CourseDocument } from '../courses/entities/course.entity';
 import { Lesson, LessonDocument } from '../lessons/entities/lesson.entity';
+import { GroupStudent, GroupStudentDocument } from '../group-students/entities/group-student.entity';
 import { CreateGroupDto } from './dto/create-group.dto';
 import { UpdateGroupDto } from './dto/update-group.dto';
 import { Group, GroupDocument } from './entities/group.entity';
@@ -13,6 +14,7 @@ export class GroupsService {
     @InjectModel(Group.name) private groupModel: Model<GroupDocument>,
     @InjectModel(Course.name) private courseModel: Model<CourseDocument>,
     @InjectModel(Lesson.name) private lessonModel: Model<LessonDocument>,
+    @InjectModel(GroupStudent.name) private groupStudentModel: Model<GroupStudentDocument>,
   ) {}
 
   async create(createGroupDto: CreateGroupDto) {
@@ -81,6 +83,8 @@ export class GroupsService {
   }
 
   async findAll(limit: number = 10, page: number = 1) {
+    await this.syncGroupStatuses();
+
     const skip = (page - 1) * limit;
     const data = await this.groupModel
       .find()
@@ -144,6 +148,78 @@ export class GroupsService {
     return {
       message: 'GROUP.DELETED',
       data: { affected: 1 },
+      success: true,
+    };
+  }
+
+  /**
+   * Auto-transition group statuses:
+   * new → active when startDate reached,
+   * active → completed when endDate passed and all lessons done.
+   */
+  async syncGroupStatuses(): Promise<{ updated: number }> {
+    const today = new Date().toISOString().split('T')[0];
+    let updated = 0;
+
+    const newToActive = await this.groupModel.updateMany(
+      { status: 'new', startDate: { $lte: today } },
+      { status: 'active' },
+    );
+    updated += newToActive.modifiedCount;
+
+    const activeGroups = await this.groupModel
+      .find({ status: 'active', endDate: { $lt: today } })
+      .exec();
+
+    for (const group of activeGroups) {
+      const incomplete = await this.lessonModel.countDocuments({
+        groupId: group._id.toString(),
+        status: { $nin: ['completed', 'cancelled'] },
+      });
+      if (incomplete === 0) {
+        await this.groupModel.findByIdAndUpdate(group._id, { status: 'completed' });
+        updated++;
+      }
+    }
+
+    return { updated };
+  }
+
+  /**
+   * #38 — Group Ranking.
+   * Calculates the average mark of students in the group and returns them sorted (leaderboard).
+   */
+  async getGroupRanking(groupId: string) {
+    const group = await this.groupModel.findById(groupId).exec();
+    if (!group) throw new NotFoundException('GROUP.NOT_FOUND');
+
+    // Find all students currently studying in the group
+    const groupStudents = await this.groupStudentModel
+      .find({ groupId, status: { $in: ['studying', 'waitlisted'] } })
+      .populate({
+        path: 'studentId',
+        populate: { path: 'user', select: 'firstName lastName' },
+      })
+      .exec();
+
+    // Map and sort by student's average mark descending
+    const ranking = groupStudents
+      .map((gs: any) => ({
+        studentId: gs.studentId._id,
+        firstName: gs.studentId.user?.firstName,
+        lastName: gs.studentId.user?.lastName,
+        averageMark: gs.studentId.avarageMark || 0,
+        xp: gs.studentId.xp || 0,
+      }))
+      .sort((a, b) => b.averageMark - a.averageMark);
+
+    return {
+      message: 'GROUP.RANKING_FOUND',
+      data: {
+        groupId,
+        groupName: group.name,
+        ranking,
+      },
       success: true,
     };
   }

@@ -56,6 +56,25 @@ export class Student {
   @ApiProperty({ example: 5, description: 'This students study level' })
   @Prop({ default: 1 })
   level: number;
+
+  @ApiProperty({ description: 'XP and point change history' })
+  @Prop({
+    type: [
+      {
+        source: { type: String, required: true },
+        amount: { type: Number, required: true },
+        type: { type: String, enum: ['xp', 'point'], required: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
+    default: [],
+  })
+  xpLogs: Array<{
+    source: string;
+    amount: number;
+    type: 'xp' | 'point';
+    createdAt: Date;
+  }>;
 }
 
 export const StudentSchema = SchemaFactory.createForClass(Student);

@@ -17,6 +17,10 @@ export class StudentHomework {
   @ApiProperty({ example: 'Here is my solution...', description: 'Description' })
   @Prop({ required: true })
   description: string;
+
+  @ApiProperty({ example: 'pending', description: 'Homework review status' })
+  @Prop({ required: true, enum: ['pending', 'done'], default: 'pending' })
+  status: string;
 }
 
 export const StudentHomeworkSchema = SchemaFactory.createForClass(StudentHomework);
